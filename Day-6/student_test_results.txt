@@ -1,0 +1,69 @@
+
+Customer: Can you provide two cameras by tomorrow?
+{'classify': {'intent': 'faq'}}
+{'faq': {'reply': 'We have cameras in stock (5 units), so two can be supplied. However, our policy requires a\u202f24‑hour advance notice and owner confirmation for delivery timing and area. I’ll check with the owner and get back to you shortly.'}}
+Expected: faq
+Actual: faq
+PASS
+------------------------------------------------------------
+
+Customer: Hi
+{'classify': {'intent': 'other'}}
+{'other': {'reply': 'Welcome to Tech Gear Rentals! How can I help you?'}}
+Expected: other
+Actual: other
+PASS
+------------------------------------------------------------
+
+Customer: PS5 rent entha?
+{'classify': {'intent': 'faq'}}
+{'faq': {'reply': 'PS5 rent Rs\u202f1000 per day. Need to check availability?'}}
+Expected: faq
+Actual: faq
+PASS
+------------------------------------------------------------
+
+Customer: Naku laptop book cheyali
+{'classify': {'intent': 'order'}}
+{'order': {'reply': 'Sure!\u202fNaku laptop book cheyadaniki, konni details kavali:\n\n1. **Mee peru** (name)  \n2. **Quantity** – eppati laptops kavali? (default\u202f1)  \n3. **Rental days** – eppudu varaku kavali? (default\u202f1)  \n4. **Pickup date** – YYYY‑MM‑DD format lo cheppandi  \n\nIvi ivvandi, then nenu availability check chesi price calculate chestanu. (All requests are saved only as a local demo.)'}}
+Expected: order
+Actual: order
+PASS
+------------------------------------------------------------
+
+Customer: Drone available unda?
+{'classify': {'intent': 'faq'}}
+{'faq': {'reply': 'Drone available ledu. If you need any other equipment, let me know!'}}
+Expected: faq
+Actual: faq
+PASS
+------------------------------------------------------------
+
+Customer: What documents are required for rental?
+{'classify': {'intent': 'faq'}}
+{'faq': {'reply': 'Customers need to provide a valid government‑issued ID (e.g., Aadhaar, PAN, passport, or driver’s license) as proof of identity for any rental.'}}
+Expected: faq
+Actual: faq
+PASS
+------------------------------------------------------------
+
+Customer: Camera rent ki ID proof kavala?
+{'classify': {'intent': 'faq'}}
+{'faq': {'reply': 'Yes, camera rent ki valid government ID proof kavali.'}}
+Expected: faq
+Actual: faq
+PASS
+------------------------------------------------------------
+
+Customer: Thank you
+{'classify': {'intent': 'other'}}
+{'other': {'reply': 'Welcome to Tech Gear Rentals! How can I help you?'}}
+Expected: other
+Actual: other
+PASS
+------------------------------------------------------------
+
+Student Tests: 8
+Passed: 8
+Failed: 0
+Accuracy: 100.00%
