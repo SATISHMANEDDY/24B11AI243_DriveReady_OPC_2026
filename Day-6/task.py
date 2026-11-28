@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 from datetime import date, timedelta
 from typing import Literal
 from typing_extensions import TypedDict
@@ -325,158 +325,158 @@ try:
 except Exception as e:
     print("PNG generation failed:", e)
 
+if __name__ == "__main__":
+    # Workflow Streaming
 
-# Workflow Streaming
+    print("\n--- WORKFLOW STREAMING TEST ---")
 
-print("\n--- WORKFLOW STREAMING TEST ---")
+    test_messages = [
+        "What identity proof is required?",
+        "What is the price of a PS5 for 2 days?",
+        "Is a drone available?",
+        "I want to book a camera.",
+        "Good morning!",
+        "Do you provide home delivery?"
+    ]
 
-test_messages = [
-    "What identity proof is required?",
-    "What is the price of a PS5 for 2 days?",
-    "Is a drone available?",
-    "I want to book a camera.",
-    "Good morning!",
-    "Do you provide home delivery?"
-]
+    for message in test_messages:
 
-for message in test_messages:
+        print("\nCustomer:", message)
 
-    print("\nCustomer:", message)
+        for step in graph.stream(
+            {"message": message},
+            stream_mode="updates"
+        ):
+            for node, output in step.items():
+                print(f"Node: {node}")
+                print(f"Output: {output}")
 
-    for step in graph.stream(
-        {"message": message},
-        stream_mode="updates"
-    ):
-        for node, output in step.items():
-            print(f"Node: {node}")
-            print(f"Output: {output}")
-
-    print("-" * 60)
-
-
-# Automated Booking Workflow Tests
-
-print("\n--- AUTOMATED BOOKING TESTS ---")
-
-pickup = (date.today() + timedelta(days=5)).isoformat()
-
-test_cases = [
-    {
-        "message": "How much does a laptop cost for 3 days?",
-        "expected": "faq"
-    },
-    {
-        "message": f"I am Demo Ravi. Book 2 cameras for 3 days. Pickup date {pickup}.",
-        "expected": "order"
-    },
-    {
-        "message": f"I am Demo Arjun. Book 1 drone for 2 days. Pickup date {pickup}.",
-        "expected": "order"
-    },
-    {
-        "message": "I want to rent an iPhone.",
-        "expected": "order"
-    },
-    {
-        "message": "What documents are required for rental?",
-        "expected": "faq"
-    },
-    {
-        "message": "Hello, good morning!",
-        "expected": "other"
-    }
-]
-
-passed = 0
-
-for index, test in enumerate(test_cases, start=1):
-
-    result = graph.invoke({
-        "message": test["message"]
-    })
-
-    actual = result["intent"]
-    expected = test["expected"]
-    success = actual == expected
-
-    if success:
-        passed += 1
-
-    print(f"\nTest {index}")
-    print("Customer:", test["message"])
-    print("Expected:", expected)
-    print("Actual:", actual)
-    print("Reply:", result["reply"])
-    print("Status:", "PASS" if success else "FAIL")
-    print("-" * 60)
-
-print("\n--- TEST SUMMARY ---")
-print("Total Tests:", len(test_cases))
-print("Passed:", passed)
-print("Failed:", len(test_cases) - passed)
-print(f"Routing Accuracy: {passed / len(test_cases) * 100:.2f}%")
+        print("-" * 60)
 
 
+    # Automated Booking Workflow Tests
 
-# Student 50% Assignment
+    print("\n--- AUTOMATED BOOKING TESTS ---")
 
-print("\n--- STUDENT 50% ASSIGNMENT ---")
+    pickup = (date.today() + timedelta(days=5)).isoformat()
 
-student_tests = [
-    ("Can you provide two cameras by tomorrow?", "faq"),
-    ("Hi", "other"),
-    ("PS5 rent entha?", "faq"),
-    ("Naku laptop book cheyali", "order"),
-    ("Drone available unda?", "faq"),
-    ("What documents are required for rental?", "faq"),
-    ("Camera rent ki ID proof kavala?", "faq"),
-    ("Thank you", "other")
-]
+    test_cases = [
+        {
+            "message": "How much does a laptop cost for 3 days?",
+            "expected": "faq"
+        },
+        {
+            "message": f"I am Demo Ravi. Book 2 cameras for 3 days. Pickup date {pickup}.",
+            "expected": "order"
+        },
+        {
+            "message": f"I am Demo Arjun. Book 1 drone for 2 days. Pickup date {pickup}.",
+            "expected": "order"
+        },
+        {
+            "message": "I want to rent an iPhone.",
+            "expected": "order"
+        },
+        {
+            "message": "What documents are required for rental?",
+            "expected": "faq"
+        },
+        {
+            "message": "Hello, good morning!",
+            "expected": "other"
+        }
+    ]
 
-logs = []
-passed = 0
+    passed = 0
 
-for message, expected in student_tests:
+    for index, test in enumerate(test_cases, start=1):
 
-    logs.append(f"\nCustomer: {message}")
+        result = graph.invoke({
+            "message": test["message"]
+        })
 
-    actual = ""
+        actual = result["intent"]
+        expected = test["expected"]
+        success = actual == expected
 
-    for step in graph.stream(
-        {"message": message},
-        stream_mode="updates"
-    ):
-        logs.append(str(step))
+        if success:
+            passed += 1
 
-        if "classify" in step:
-            actual = step["classify"]["intent"]
+        print(f"\nTest {index}")
+        print("Customer:", test["message"])
+        print("Expected:", expected)
+        print("Actual:", actual)
+        print("Reply:", result["reply"])
+        print("Status:", "PASS" if success else "FAIL")
+        print("-" * 60)
 
-    success = actual == expected
-    passed += int(success)
+    print("\n--- TEST SUMMARY ---")
+    print("Total Tests:", len(test_cases))
+    print("Passed:", passed)
+    print("Failed:", len(test_cases) - passed)
+    print(f"Routing Accuracy: {passed / len(test_cases) * 100:.2f}%")
 
-    logs.append(f"Expected: {expected}")
-    logs.append(f"Actual: {actual}")
-    logs.append("PASS" if success else "FAIL")
-    logs.append("-" * 60)
 
-summary = (
-    f"\nStudent Tests: {len(student_tests)}"
-    f"\nPassed: {passed}"
-    f"\nFailed: {len(student_tests) - passed}"
-    f"\nAccuracy: {passed / len(student_tests) * 100:.2f}%"
-)
 
-logs.append(summary)
+    # Student 50% Assignment
 
-output = "\n".join(logs)
+    print("\n--- STUDENT 50% ASSIGNMENT ---")
 
-print(output)
+    student_tests = [
+        ("Can you provide two cameras by tomorrow?", "faq"),
+        ("Hi", "other"),
+        ("PS5 rent entha?", "faq"),
+        ("Naku laptop book cheyali", "order"),
+        ("Drone available unda?", "faq"),
+        ("What documents are required for rental?", "faq"),
+        ("Camera rent ki ID proof kavala?", "faq"),
+        ("Thank you", "other")
+    ]
 
-Path("student_test_results.txt").write_text(
-    output,
-    encoding="utf-8"
-)
+    logs = []
+    passed = 0
 
-print("\nStudent test results saved.")
+    for message, expected in student_tests:
+
+        logs.append(f"\nCustomer: {message}")
+
+        actual = ""
+
+        for step in graph.stream(
+            {"message": message},
+            stream_mode="updates"
+        ):
+            logs.append(str(step))
+
+            if "classify" in step:
+                actual = step["classify"]["intent"]
+
+        success = actual == expected
+        passed += int(success)
+
+        logs.append(f"Expected: {expected}")
+        logs.append(f"Actual: {actual}")
+        logs.append("PASS" if success else "FAIL")
+        logs.append("-" * 60)
+
+    summary = (
+        f"\nStudent Tests: {len(student_tests)}"
+        f"\nPassed: {passed}"
+        f"\nFailed: {len(student_tests) - passed}"
+        f"\nAccuracy: {passed / len(student_tests) * 100:.2f}%"
+    )
+
+    logs.append(summary)
+
+    output = "\n".join(logs)
+
+    print(output)
+
+    Path("student_test_results.txt").write_text(
+        output,
+        encoding="utf-8"
+    )
+
+    print("\nStudent test results saved.")
 
 

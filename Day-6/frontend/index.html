@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Gear Rentals AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="logo">TG</div>
+        <div>
+            <strong>TECH GEAR</strong>
+            <small>RENTALS AI</small>
+        </div>
+    </div>
+
+    <p class="nav-label">WORKSPACE</p>
+
+    <nav>
+        <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+        <button class="nav-btn" data-page="assistant">AI Assistant</button>
+        <button class="nav-btn" data-page="products">Product Catalogue</button>
+        <button class="nav-btn" data-page="orders">Rental Requests</button>
+        <button class="nav-btn" data-page="workflow">AI Workflow</button>
+        <button class="nav-btn" data-page="testing">Test Results</button>
+    </nav>
+
+    <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span id="system-status">Connecting...</span>
+        <p>Drive Ready OPC 2026</p>
+        <small>Day 6 | LangGraph</small>
+    </div>
+</aside>
+
+<main>
+    <header>
+        <div>
+            <small>INTELLIGENT RENTAL MANAGEMENT</small>
+            <h2 id="page-title">Dashboard</h2>
+        </div>
+        <span class="tag">SIMULATION MODE</span>
+    </header>
+
+    <section id="dashboard" class="page active">
+        <div class="hero">
+            <span class="eyebrow">AI-POWERED RENTAL PLATFORM</span>
+            <h1>Rent smarter.<br><span>Powered by AI.</span></h1>
+            <p>Intelligent customer support, automated rental requests
+            and specialized AI agents working together.</p>
+            <button class="primary" data-open="assistant">Launch AI Assistant</button>
+        </div>
+
+        <div class="stats">
+            <article><small>Specialized Agents</small><h2>02</h2><p>FAQ and Booking</p></article>
+            <article><small>Routing Tests Passed</small><h2>14/14</h2><p>Day 6 test run</p></article>
+            <article><small>Test Routing Accuracy</small><h2>100%</h2><p>Tested messages only</p></article>
+            <article><small>Rental Products</small><h2 id="product-count">--</h2><p>Simulated inventory</p></article>
+        </div>
+
+        <div class="panel">
+            <h3>System Architecture</h3>
+            <div class="architecture">
+                <span>Customer</span><b>&rarr;</b>
+                <span>LangGraph Router</span><b>&rarr;</b>
+                <span>Specialized Agents</span><b>&rarr;</b>
+                <span>Response</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="assistant" class="page">
+        <div class="chat-layout">
+            <div class="panel chat-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>AI Rental Assistant</h3>
+                        <small>Powered by Groq and LangGraph</small>
+                    </div>
+                    <span class="tag">AI AGENT</span>
+                </div>
+
+                <div id="messages" aria-live="polite">
+                    <div class="message bot">
+                        Welcome to Tech Gear Rentals! Ask me about
+                        prices, availability or rental requests.
+                    </div>
+                </div>
+
+                <div class="suggestions">
+                    <button data-message="PS5 rent entha?">PS5 Price</button>
+                    <button data-message="Is a drone available?">Drone Availability</button>
+                    <button data-message="What documents are required?">Rental Policies</button>
+                    <button data-message="I want to book a camera">Book Camera</button>
+                </div>
+
+                <form id="chat-form">
+                    <input id="message-input" placeholder="Ask anything about rentals..." maxlength="2000" autocomplete="off" required>
+                    <button class="primary" id="send-btn">Send</button>
+                </form>
+
+                <small class="muted">Demo only. Each message is processed independently.</small>
+            </div>
+
+            <div class="panel">
+                <h3>Workflow Trace</h3>
+                <p class="muted">Execution details from the backend.</p>
+                <div id="intent-label" class="intent">Awaiting input</div>
+                <div id="trace">Send a message to inspect the workflow.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="products" class="page">
+        <div id="product-grid" class="product-grid"></div>
+    </section>
+
+    <section id="orders" class="page">
+        <div class="panel">
+            <div class="panel-heading">
+                <h3>Simulated Rental Requests</h3>
+                <button class="primary" id="refresh-orders">Refresh</button>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Days</th>
+                            <th>Pickup</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="workflow" class="page">
+        <div class="panel">
+            <h3>LangGraph Workflow Architecture</h3>
+            <p class="muted">Conditional routing and specialized AI agents.</p>
+            <div class="diagram">
+                <img src="/api/workflow" alt="LangGraph workflow diagram">
+            </div>
+        </div>
+    </section>
+
+    <section id="testing" class="page">
+        <div class="panel">
+            <h3>Student Assignment Results</h3>
+            <pre id="test-output">Loading results...</pre>
+        </div>
+    </section>
+
+    <footer>Tech Gear Rentals AI | Academic Prototype | OPC 2026</footer>
+</main>
+</body>
+</html>
