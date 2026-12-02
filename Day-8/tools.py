@@ -1,0 +1,184 @@
+
+import os
+import csv
+from pathlib import Path
+from datetime import datetime
+
+# Keep application data on D: drive
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+CACHE_DIR = DATA_DIR / "cache"
+
+DATA_DIR.mkdir(exist_ok=True)
+CACHE_DIR.mkdir(exist_ok=True)
+
+os.environ["HF_HOME"] = str(CACHE_DIR / "huggingface")
+os.environ["XDG_CACHE_HOME"] = str(CACHE_DIR)
+os.environ["ONNX_HOME"] = str(CACHE_DIR / "onnx")
+
+import chromadb
+
+from dotenv import load_dotenv
+from langchain_groq import ChatGroq
+from langchain_core.tools import tool
+
+load_dotenv(BASE_DIR / ".env")
+
+llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=0
+)
+
+# Rental catalogue: price per day in INR
+MENU = {
+    "camera": 800,
+    "ps5": 1000,
+    "iphone": 1200,
+    "laptop": 700,
+    "drone": 1500,
+    "projector": 600,
+    "speaker": 400
+}
+
+HOURS = {
+    "monday": "9 AM - 8 PM",
+    "tuesday": "9 AM - 8 PM",
+    "wednesday": "9 AM - 8 PM",
+    "thursday": "9 AM - 8 PM",
+    "friday": "9 AM - 8 PM",
+    "saturday": "9 AM - 8 PM",
+    "sunday": "10 AM - 5 PM"
+}
+
+FAQS = {
+    "faq1": "We rent cameras, PS5 consoles, iPhones, laptops, drones, projectors and speakers.",
+    "faq2": "Rental prices are calculated per day.",
+    "faq3": "A valid government ID is required.",
+    "faq4": "Every booking requires owner approval.",
+    "faq5": "Delivery availability must be confirmed by the owner.",
+    "faq6": "Late returns may attract additional charges.",
+    "faq7": "Customers must return equipment in good condition.",
+    "faq8": "Security deposits depend on the rented product.",
+    "faq9": "Customers can request multiple products.",
+    "faq10": "Cancellation requests are reviewed by the owner.",
+    "faq11": "Equipment availability must be confirmed before booking.",
+    "faq12": "An invoice is generated after booking approval."
+}
+
+# Persistent knowledge base
+client = chromadb.PersistentClient(
+    path=str(DATA_DIR / "chroma")
+)
+
+faq = client.get_or_create_collection(
+    name="techgear_faq"
+)
+
+faq.upsert(
+    ids=list(FAQS.keys()),
+    documents=list(FAQS.values())
+)
+
+
+@tool
+def get_price(item: str, days: int = 1, quantity: int = 1) -> str:
+    """Calculate the rental price for an item, duration and quantity."""
+
+    item = item.lower().strip()
+
+    if item not in MENU:
+        return "Product not available in the catalogue."
+
+    if days < 1 or quantity < 1:
+        return "Days and quantity must be positive."
+
+    rate = MENU[item]
+    total = rate * days * quantity
+
+    return (
+        f"Item: {item}\n"
+        f"Daily rate: Rs {rate}\n"
+        f"Days: {days}\n"
+        f"Quantity: {quantity}\n"
+        f"Total rental cost: Rs {total}"
+    )
+
+
+@tool
+def is_open(day: str) -> str:
+    """Return business hours for the requested day."""
+
+    day = day.lower().strip()
+
+    return HOURS.get(
+        day,
+        "Please provide a valid weekday."
+    )
+
+
+@tool
+def search_faq(question: str) -> str:
+    """Search the rental business knowledge base."""
+
+    result = faq.query(
+        query_texts=[question],
+        n_results=3
+    )
+
+    documents = result.get("documents", [[]])[0]
+
+    return "\n".join(documents)
+
+
+def save_booking(booking: dict) -> None:
+    """Save an approved rental booking to CSV."""
+
+    if booking.get("approved") is not True:
+        raise ValueError("Booking requires owner approval.")
+
+    file_path = DATA_DIR / "bookings.csv"
+
+    fields = [
+        "booking_id",
+        "name",
+        "item",
+        "days",
+        "quantity",
+        "total",
+        "status",
+        "created_at"
+    ]
+
+    # Prevent duplicate booking records
+    if file_path.exists():
+        with file_path.open(
+            "r", newline="", encoding="utf-8"
+        ) as file:
+            for row in csv.DictReader(file):
+                if row["booking_id"] == booking["booking_id"]:
+                    return
+
+    exists = file_path.exists() and file_path.stat().st_size > 0
+
+    with file_path.open(
+        "a", newline="", encoding="utf-8"
+    ) as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=fields
+        )
+
+        if not exists:
+            writer.writeheader()
+
+        writer.writerow({
+            "booking_id": booking["booking_id"],
+            "name": booking["name"],
+            "item": booking["item"],
+            "days": booking["days"],
+            "quantity": booking["quantity"],
+            "total": booking["total"],
+            "status": "Confirmed",
+            "created_at": datetime.now().isoformat()
+        })

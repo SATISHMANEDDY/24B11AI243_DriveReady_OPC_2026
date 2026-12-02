@@ -11,3 +11,14 @@ Day-8/data/bookings.csv
 __pycache__/
 *.pyc
 *.log
+
+# Day 8 exclusions
+Day-8/.env
+Day-8/.venv/
+Day-8/cache/
+Day-8/data/
+Day-8/__pycache__/
+Day-8/*_backup.py
+__pycache__/
+*.pyc
+*.log
